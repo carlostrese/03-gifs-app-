@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, input, inject, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, inject, computed, viewChild, ElementRef } from '@angular/core';
 import { GifListComponent } from "../../components/gif-list/gif-list.component";
 import { GirfsService } from '../../services/girfs.service';
+import { Scroll } from '@angular/router';
 
 
 
@@ -20,7 +21,7 @@ const imageUrls: string[] = [
 ];
 @Component({
   selector: 'app-trending-page',
-  imports: [GifListComponent],
+  imports: [],
   templateUrl: './trending-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -30,6 +31,16 @@ export default class TrendingPageComponent {
 
   GirfsService = inject(GirfsService);
 
-  //gifs = computed(()=>this.GirfsService.trendingGifs());
+  scrollDivRef  = viewChild<ElementRef<HTMLDivElement>>('groupDiv');
+
+  onScroll(event: Event){
+    const scrollDiv = this.scrollDivRef()?.nativeElement;
+    if(!scrollDiv) return;
+    const scrollTop = scrollDiv.scrollTop;
+    const clientHeight =  scrollDiv.clientHeight;
+    const scrollHeight = scrollDiv.scrollHeight;
+    const isAtBottom = scrollTop + clientHeight + 300>= scrollHeight;
+    console.log({isAtBottom});
+  }
 
 }

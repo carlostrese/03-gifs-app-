@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { GirfsService } from 'src/app/gifs/services/girfs.service';
 
 
 interface MenuOption {
@@ -19,6 +20,7 @@ interface MenuOption {
 })
 export class GifsSideMenuOptionsComponent {
 
+  girfsService = inject(GirfsService);
   menuOptions: MenuOption[] = [
     {
       label: 'Trending',
@@ -33,5 +35,7 @@ export class GifsSideMenuOptionsComponent {
       route: '/dashboard/search'
     }
   ]
+
+
 
 }
