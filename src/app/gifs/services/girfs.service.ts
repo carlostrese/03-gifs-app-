@@ -4,7 +4,7 @@ import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Gif } from '../interfaces/git.interfaces';
 import { GifMapper } from '../mapper/gifs.mapper';
-import { map, Observable, tap } from 'rxjs';
+import { map, Observable, single, tap } from 'rxjs';
 
 const GIF_KEY = 'gifs'
 const loadFromLocalStorage =()=>{
@@ -22,7 +22,8 @@ export class GirfsService {
   private http= inject(HttpClient);
 
   trendingGifs = signal<Gif[]>([]);
-  trendingGifLoading = signal(true);
+  trendingGifLoading = signal(false);
+  private trendingPage =  signal(0);
 
   trendingGifGroup  = computed<Gif[][]>(()=>{
     const groups =[];
@@ -46,14 +47,20 @@ export class GirfsService {
     localStorage.setItem('gifs',historyString);
   })
   loadTrendingGifs(){
+    if(this.trendingGifLoading())return;
+
+    this.trendingGifLoading.set(true);
+
     this.http.get<GtphyRespons>(`${environment.giphyUrl}/gifs/trending`,{
       params:{
           api_key: environment.giphyApiKey,
-          limit: 20
+          limit: 20,
+          offset: this.trendingPage() * 20,
         }
       }).subscribe((resp) =>{
         const gifs = GifMapper.mapGiphyItemsToGifArray(resp.data);
-        this.trendingGifs.set(gifs);
+        this.trendingGifs.update(currentGifs =>[...currentGifs,...gifs]);
+        this.trendingPage.update( (current) => current +1);
         this.trendingGifLoading.set(false);
 
       });
